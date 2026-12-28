@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fix vs Replace Vehicle Calculator - Aaron Money Mindset</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2em; margin-bottom: 10px; }
+        .header p { font-size: 1.1em; opacity: 0.9; }
+
+        .main-content { padding: 40px; }
+
+        .scenario-container { margin-bottom: 50px; }
+
+        .scenario-header {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .scenario-header h2 { font-size: 1.8em; margin-bottom: 8px; }
+
+        .table-wrapper { overflow-x: auto; margin-bottom: 30px; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        th {
+            background: #34495e;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        td { padding: 12px 15px; border-bottom: 1px solid #ecf0f1; }
+        tr:hover { background: #f8f9fa; }
+
+        .category-row { background: #ecf0f1; font-weight: 600; color: #2c3e50; }
+
+        .total-row {
+            background: #3498db;
+            color: white;
+            font-weight: 700;
+            font-size: 1.1em;
+        }
+        .total-row td { border-bottom: none; }
+
+        /* Replaced winner/loser with neutral highlight */
+        .highlight-row { background: #2c3e50 !important; color: white; }
+        .compare-row   { background: #7f8c8d !important; color: white; }
+
+        .table-note {
+            font-size: 0.82em;
+            color: #7f8c8d;
+            margin-top: 6px;
+            padding: 0 4px;
+            font-style: italic;
+        }
+
+        .summary-box {
+            background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 30px 0;
+        }
+        .summary-box h3 { font-size: 1.4em; margin-bottom: 15px; }
+        .summary-box ul { list-style: none; padding-left: 0; }
+        .summary-box li {
+            padding: 8px 0 8px 25px;
+            position: relative;
+        }
+        .summary-box li:before { content: "→"; position: absolute; left: 0; font-weight: bold; }
+
+        /* ── INTERACTIVE CALCULATOR ── */
+        .calculator-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 8px;
+            margin-top: 40px;
+        }
+        .calculator-section h3 { color: #2c3e50; margin-bottom: 8px; font-size: 1.6em; }
+        .calculator-section .sub-note { color: #555; margin-bottom: 24px; font-size: 0.95em; }
+
+        .calc-section-label {
+            background: #34495e;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 5px;
+            font-weight: 700;
+            font-size: 0.95em;
+            margin: 24px 0 12px;
+            letter-spacing: 0.04em;
+        }
+        .calc-section-label.blue   { background: linear-gradient(135deg, #3498db, #2980b9); }
+        .calc-section-label.red    { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+        .calc-section-label.teal   { background: linear-gradient(135deg, #16a085, #1a6b5a); }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-bottom: 10px;
+        }
+
+        .input-field { display: flex; flex-direction: column; }
+        .input-field label {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 4px;
+            font-size: 0.88em;
+        }
+        .input-field .hint {
+            font-size: 0.76em;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+        .input-field input {
+            padding: 10px;
+            border: 2px solid #dfe6e9;
+            border-radius: 5px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        .input-field input:focus { outline: none; border-color: #3498db; }
+
+        .calculate-btn {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            border: none;
+            padding: 16px 44px;
+            font-size: 1.1em;
+            font-weight: 700;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 24px;
+        }
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231,76,60,0.35);
+        }
+
+        /* ── RESULTS ── */
+        .results {
+            margin-top: 32px;
+            display: none;
+        }
+        .results.show { display: block; }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .results-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 600px) {
+            .results-grid { grid-template-columns: 1fr; }
+        }
+
+        .result-card {
+            border-radius: 8px;
+            padding: 20px;
+            color: white;
+        }
+        .result-card h4 { font-size: 1em; margin-bottom: 12px; opacity: 0.9; letter-spacing: 0.03em; }
+        .result-card .big-number {
+            font-size: 2em;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 4px;
+        }
+        .result-card .sub-number { font-size: 0.85em; opacity: 0.85; }
+        .result-card .line { border-top: 1px solid rgba(255,255,255,0.3); margin: 10px 0; }
+        .result-card .detail { font-size: 0.82em; opacity: 0.9; padding: 2px 0; }
+        .result-card .descriptor {
+            font-size: 0.8em;
+            opacity: 0.85;
+            margin-top: 10px;
+            line-height: 1.5;
+            border-top: 1px solid rgba(255,255,255,0.25);
+            padding-top: 10px;
+            font-style: italic;
+        }
+
+        .card-repair   { background: linear-gradient(135deg, #27ae60, #1e8449); }
+        .card-replace  { background: linear-gradient(135deg, #3498db, #2471a3); }
+        .card-used     { background: linear-gradient(135deg, #16a085, #1a6b5a); }
+
+        /* ── NEUTRAL COMPARISON NOTE ── */
+        .comparison-note {
+            background: #f0f3f6;
+            border: 1px solid #d5dce6;
+            border-radius: 8px;
+            padding: 20px 24px;
+            margin-top: 8px;
+        }
+        .comparison-note p {
+            color: #34495e;
+            font-size: 0.93em;
+            line-height: 1.65;
+        }
+        .comparison-note .note-label {
+            font-weight: 700;
+            color: #2c3e50;
+            font-size: 0.95em;
+            margin-bottom: 10px;
+            display: block;
+        }
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            font-size: 0.9em;
+        }
+        .comparison-table th {
+            background: #34495e;
+            color: white;
+            padding: 8px 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        .comparison-table td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #dde3ea;
+            color: #2c3e50;
+        }
+        .comparison-table tr:last-child td { border-bottom: none; }
+        .comparison-table tr:hover { background: #e8edf3; }
+
+        /* ── FOOTER & DISCLAIMER ── */
+        .footer {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .disclaimer {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 16px 22px;
+            font-size: 0.82em;
+            color: #555;
+            line-height: 1.6;
+            text-align: left;
+        }
+        .disclaimer strong { color: #2c3e50; }
+
+        @media print {
+            body { background: white; }
+            .calculator-section { display: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- HEADER -->
+    <div class="header">
+        <h1>Fix vs Replace: Vehicle Cost Analysis</h1>
+        <p>Educational Math Tool by Aaron Money Mindset</p>
+        <p style="font-size:0.9em;margin-top:10px;">Based on Real Canadian Market Data · Updated March 2026</p>
+    </div>
+
+    <div class="main-content">
+
+        <!-- WHO IS THIS FOR -->
+        <div id="who" style="border:3px solid #C9922A;background:#fffaf0;border-radius:10px;padding:20px 24px;margin-bottom:36px;color:#0B1F3A;font-weight:700;line-height:1.5;">
+            <h2 style="font-size:1.35em;margin-bottom:10px;">🍁 Who is this calculator for? It's built for Canada and uses 5% GST only.</h2>
+            <ul style="list-style:none;padding:0;">
+                <li style="padding:5px 0;">✅ Alberta, Yukon, NWT and Nunavut: works as intended.</li>
+                <li style="padding:5px 0;">⚠️ All other provinces: works, but the sales tax will be too low. Replacing will look a bit cheaper than it really is.</li>
+                <li style="padding:5px 0;">⚠️ United States: rough estimate only. It uses 5% tax, and the examples use kilometres and Canadian prices.</li>
+            </ul>
+        </div>
+
+        <!-- ══════════════════════════════════
+             SCENARIO 1 — SARAH
+        ═══════════════════════════════════ -->
+        <div class="scenario-container">
+            <div class="scenario-header">
+                <h2>📊 Scenario 1: Sarah's 2015 Toyota Corolla</h2>
+                <p>185,000 km &bull; Needs: A/C, Brakes, Tires &bull; Repair Quote: $3,600</p>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cost Category</th>
+                            <th>Option 1: Repair Current Car</th>
+                            <th>Option 2: Buy New 2025 Corolla</th>
+                            <th>Option 3: Buy Used 2020 Corolla</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="category-row"><td colspan="4">UPFRONT COSTS</td></tr>
+                        <tr>
+                            <td>One-Time Repair Cost</td>
+                            <td>$3,600</td><td>$0</td><td>$0</td>
+                        </tr>
+                        <tr>
+                            <td>Vehicle Purchase Price (pre-tax)</td>
+                            <td>$0</td><td>$28,000</td><td>$21,500</td>
+                        </tr>
+                        <tr>
+                            <td>GST / Taxes &amp; Fees (est.)</td>
+                            <td>$0</td><td>$1,400</td><td>$1,075 (dealer) / $0 (private)</td>
+                        </tr>
+                        <tr>
+                            <td>Down Payment</td>
+                            <td>$0</td><td>$3,600</td><td>$3,600</td>
+                        </tr>
+                        <tr>
+                            <td>Loan Amount (after tax &amp; down payment)</td>
+                            <td>$0</td><td>$25,800</td><td>$17,900</td>
+                        </tr>
+                        <tr class="category-row"><td colspan="4">MONTHLY COSTS (24-Month Analysis)</td></tr>
+                        <tr>
+                            <td>Repair Cost (amortized over 24 mo)</td>
+                            <td>$150</td><td>$0</td><td>$0</td>
+                        </tr>
+                        <tr>
+                            <td>Loan Payment (monthly)</td>
+                            <td>$0</td>
+                            <td>$389 (7yr @ 6.99%)</td>
+                            <td>$371 (5yr @ 8.99%)</td>
+                        </tr>
+                        <tr>
+                            <td>Insurance (monthly)</td>
+                            <td>$110</td><td>$195</td><td>$175</td>
+                        </tr>
+                        <tr>
+                            <td>Fuel (monthly)</td>
+                            <td>$140</td><td>$125</td><td>$130</td>
+                        </tr>
+                        <tr>
+                            <td>Maintenance (monthly avg)</td>
+                            <td>$80</td><td>$30</td><td>$50</td>
+                        </tr>
+                        <tr class="total-row">
+                            <td>TOTAL MONTHLY COST</td>
+                            <td>$480/month</td><td>$739/month</td><td>$726/month</td>
+                        </tr>
+                        <tr class="category-row"><td colspan="4">24-MONTH TRUE COST ANALYSIS</td></tr>
+                        <tr>
+                            <td>Total Paid Over 24 Months (incl. down payment)</td>
+                            <td>$11,520</td><td>$21,336</td><td>$21,024</td>
+                        </tr>
+                        <tr>
+                            <td>Plus: Loan Still Owed After 24 Months</td>
+                            <td>$0</td><td>$19,663</td><td>$11,684</td>
+                        </tr>
+                        <tr>
+                            <td>Minus: Replacement's Value After 24 Months</td>
+                            <td>Adds $800 (value lost on current car)</td><td>$21,500</td><td>$18,300</td>
+                        </tr>
+                        <tr class="total-row highlight-row">
+                            <td>TRUE TOTAL COST (24 months)</td>
+                            <td>$12,320</td><td>$19,499</td><td>$14,408</td>
+                        </tr>
+                        <tr class="compare-row">
+                            <td>Difference vs. Repair Option</td>
+                            <td>Baseline</td>
+                            <td>+$7,179</td>
+                            <td>+$2,088</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="table-note">* Loan amounts reflect pre-tax purchase price plus applicable GST (5% in Alberta). Used private sale may not be subject to GST. Payments verified using standard Canadian monthly-compounding formula. Note: This scenario assumes Sarah sells her current vehicle privately and applies any proceeds separately. No trade-in value has been applied to the replacement loan calculations, and we assume the repairs do not raise her car's resale value. The used column uses a private sale with no GST. Your own situation may differ — the interactive calculator below includes a trade-in field for your specific numbers.</p>
+            </div>
+
+            <div class="summary-box">
+                <h3>📊 Sarah's Numbers: What the Math Shows</h3>
+                <ul>
+                    <li>Repairing costs $480/month all-in — $259/month less than buying new, $246/month less than buying used</li>
+                    <li>Over 24 months, repairing totals $12,320 in true cost vs. $19,499 (new) and $14,408 (used)</li>
+                    <li>The 2015 Corolla has a strong reliability record at this mileage — a relevant factor when estimating future repair risk</li>
+                    <li>Repairing keeps Sarah debt-free with predictable monthly costs</li>
+                    <li>These are estimates based on the inputs above — individual results will vary based on actual market conditions and vehicle condition</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════
+             SCENARIO 2 — DAVE
+        ═══════════════════════════════════ -->
+        <div class="scenario-container">
+            <div class="scenario-header" style="background:linear-gradient(135deg,#e74c3c 0%,#c0392b 100%);">
+                <h2>📊 Scenario 2: Dave's 2016 Ford F-150 EcoBoost</h2>
+                <p>220,000 km &bull; Needs: Transmission + Turbo Work &bull; Repair Quote: $8,200</p>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cost Category</th>
+                            <th>Option 1: Repair Current Truck</th>
+                            <th>Option 2: Buy New 2025 F-150</th>
+                            <th>Option 3: Buy Used 2020 F-150</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="category-row"><td colspan="4">UPFRONT COSTS</td></tr>
+                        <tr>
+                            <td>One-Time Repair Cost</td>
+                            <td>$8,200</td><td>$0</td><td>$0</td>
+                        </tr>
+                        <tr>
+                            <td>Expected Additional Repairs (24 mo)</td>
+                            <td>$4,500</td><td>$0</td><td>$1,800</td>
+                        </tr>
+                        <tr>
+                            <td>Vehicle Purchase Price (pre-tax)</td>
+                            <td>$0</td><td>$68,000</td><td>$48,000</td>
+                        </tr>
+                        <tr>
+                            <td>GST / Taxes &amp; Fees (est.)</td>
+                            <td>$0</td><td>$3,000</td><td>$2,000</td>
+                        </tr>
+                        <tr>
+                            <td>Trade-In Value Received</td>
+                            <td>$0</td><td>$8,000</td><td>$8,000</td>
+                        </tr>
+                        <tr>
+                            <td>Loan Amount (after tax, trade-in)</td>
+                            <td>$0</td><td>$63,000</td><td>$42,000</td>
+                        </tr>
+                        <tr class="category-row"><td colspan="4">MONTHLY COSTS (24-Month Analysis)</td></tr>
+                        <tr>
+                            <td>Repair Cost (amortized over 24 mo)</td>
+                            <td>$529</td><td>$0</td><td>$75</td>
+                        </tr>
+                        <tr>
+                            <td>Loan Payment (monthly)</td>
+                            <td>$0</td>
+                            <td>$951 (7yr @ 6.99%)</td>
+                            <td>$767 (6yr @ 9.49%)</td>
+                        </tr>
+                        <tr>
+                            <td>Insurance (monthly)</td>
+                            <td>$145</td><td>$245</td><td>$220</td>
+                        </tr>
+                        <tr>
+                            <td>Fuel (monthly)</td>
+                            <td>$380</td><td>$320</td><td>$340</td>
+                        </tr>
+                        <tr>
+                            <td>Maintenance (monthly avg)</td>
+                            <td>$0 (included in repairs)</td><td>$40</td><td>$0 (included in repairs)</td>
+                        </tr>
+                        <tr class="total-row">
+                            <td>TOTAL MONTHLY COST</td>
+                            <td>$1,054/month</td><td>$1,556/month</td><td>$1,402/month</td>
+                        </tr>
+                        <tr class="category-row"><td colspan="4">24-MONTH TRUE COST ANALYSIS</td></tr>
+                        <tr>
+                            <td>Total Paid Over 24 Months</td>
+                            <td>$25,296</td><td>$37,344</td><td>$33,648</td>
+                        </tr>
+                        <tr>
+                            <td>Plus: Loan Still Owed After 24 Months</td>
+                            <td>$0</td><td>$48,015</td><td>$30,548</td>
+                        </tr>
+                        <tr>
+                            <td>Minus: Vehicle's Value After 24 Months</td>
+                            <td>$7,500</td><td>$54,500</td><td>$40,200</td>
+                        </tr>
+                        <tr class="total-row highlight-row">
+                            <td>TRUE TOTAL COST (24 months)</td>
+                            <td>$17,796</td><td>$30,859</td><td>$23,996</td>
+                        </tr>
+                        <tr class="compare-row">
+                            <td>Difference vs. Repair Option</td>
+                            <td>Baseline (High Repair Risk)</td>
+                            <td>+$13,063</td>
+                            <td>+$6,200</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="table-note">* Loan amounts include 5% GST on the purchase price minus the trade-in. The truck is assumed to be worth about $10,000 once repaired. Dave's trade-in value ($8,000) reflects dealer estimate for a high-km truck with known major repairs needed. Payment verified with standard monthly-compounding formula.</p>
+            </div>
+
+            <div class="summary-box" style="background:linear-gradient(135deg,#c0392b 0%,#922b21 100%);">
+                <h3>📊 Dave's Numbers: What the Math Shows</h3>
+                <ul>
+                    <li>Repairing costs $1,054/month — the lowest monthly figure — but includes $4,500 in expected additional repairs</li>
+                    <li>The $8,200 repair cost is 82% of the truck's estimated current value, which is a significant ratio to factor in</li>
+                    <li>At 220,000 km, more major repairs are a real possibility — the $4,500 in additional repairs above is our estimate, not a prediction</li>
+                    <li>A used 2020 F-150 costs $6,200 more in true net cost over 24 months but eliminates the additional repair uncertainty</li>
+                    <li>These are estimates — a full mechanical inspection would provide more accurate data on the actual repair risk for this specific vehicle</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════
+             INTERACTIVE CALCULATOR
+        ═══════════════════════════════════ -->
+        <div class="calculator-section">
+            <h3>🧮 Calculate Your Own Scenario</h3>
+            <p class="sub-note">Enter your real numbers below. This tool runs the math on all three options side by side — what you do with those numbers is your call.</p>
+            <p class="sub-note"><strong>Outside Alberta or the territories?</strong> This version uses 5% GST only, so the tax will be too low in other provinces and may be wrong for your US state.</p>
+
+            <!-- ANALYSIS PERIOD -->
+            <div class="calc-section-label">⏱ ANALYSIS PERIOD</div>
+            <div class="input-group" style="grid-template-columns: repeat(auto-fit, minmax(220px, 240px));">
+                <div class="input-field">
+                    <label>Analysis Period (months)</label>
+                    <span class="hint">How many months do you want to compare costs over? (e.g. 24, 36, 48)</span>
+                    <input type="number" id="monthsUse" placeholder="24" value="24" min="1" max="120">
+                </div>
+            </div>
+
+            <!-- CURRENT VEHICLE -->
+            <div class="calc-section-label blue">🔧 YOUR CURRENT VEHICLE (REPAIR OPTION)</div>
+            <div class="input-group">
+                <div class="input-field">
+                    <label>Repair Quote ($)</label>
+                    <span class="hint">The mechanic's quote for the immediate repair</span>
+                    <input type="number" id="repairCost" placeholder="3600">
+                </div>
+                <div class="input-field">
+                    <label>Current Vehicle Value ($)</label>
+                    <span class="hint">What it would be worth once repaired (check AutoTrader, Kijiji)</span>
+                    <input type="number" id="vehicleValue" placeholder="6000">
+                </div>
+                <div class="input-field">
+                    <label>Additional Expected Repairs ($)</label>
+                    <span class="hint">Honest estimate of other repairs likely needed in the analysis period</span>
+                    <input type="number" id="additionalRepairs" placeholder="0">
+                </div>
+            </div>
+            <div class="input-group">
+                <div class="input-field">
+                    <label>Current Monthly Insurance ($)</label>
+                    <input type="number" id="currentInsurance" placeholder="110">
+                </div>
+                <div class="input-field">
+                    <label>Current Monthly Fuel ($)</label>
+                    <input type="number" id="currentFuel" placeholder="140">
+                </div>
+                <div class="input-field">
+                    <label>Current Monthly Maintenance ($)</label>
+                    <span class="hint">Avg. oil changes, tires, etc. (excluding major repairs above)</span>
+                    <input type="number" id="currentMaintenance" placeholder="80">
+                </div>
+            </div>
+
+            <!-- SHARED TRADE-IN -->
+            <div class="calc-section-label" style="background:#7f8c8d;">🔄 TRADE-IN (APPLIES TO BOTH REPLACEMENT OPTIONS)</div>
+            <div class="input-group" style="grid-template-columns: repeat(auto-fit, minmax(220px, 340px));">
+                <div class="input-field">
+                    <label>Trade-In Value ($)</label>
+                    <span class="hint">What a dealer would give you today, not repaired. Leave blank and we use its repaired value minus the repair quote.</span>
+                    <input type="number" id="tradeIn" placeholder="Blank = value minus repair">
+                </div>
+            </div>
+
+            <!-- REPLACE NEW -->
+            <div class="calc-section-label red">🚗 REPLACEMENT VEHICLE — NEW</div>
+            <div class="input-group">
+                <div class="input-field">
+                    <label>New Vehicle Purchase Price ($)</label>
+                    <span class="hint">Pre-tax sticker price</span>
+                    <input type="number" id="newPrice" placeholder="28000">
+                </div>
+                <div class="input-field">
+                    <label>Down Payment — New ($)</label>
+                    <span class="hint">Cash you plan to put down (separate from trade-in)</span>
+                    <input type="number" id="downPayment" placeholder="0">
+                </div>
+                <div class="input-field">
+                    <label>Interest Rate — New (%)</label>
+                    <span class="hint">Get a real quote — rates vary by credit score</span>
+                    <input type="number" step="0.01" id="interestRate" placeholder="6.99">
+                </div>
+            </div>
+            <div class="input-group">
+                <div class="input-field">
+                    <label>Loan Term — New (years)</label>
+                    <input type="number" id="loanTerm" placeholder="7">
+                </div>
+                <div class="input-field">
+                    <label>Annual Depreciation Rate — New (%)</label>
+                    <span class="hint">New vehicles: 15–20%/yr</span>
+                    <input type="number" step="0.5" id="depreciationRate" placeholder="15">
+                </div>
+            </div>
+            <div class="input-group">
+                <div class="input-field">
+                    <label>New Vehicle Monthly Insurance ($)</label>
+                    <span class="hint">Get an actual quote — don't guess</span>
+                    <input type="number" id="newInsurance" placeholder="175">
+                </div>
+                <div class="input-field">
+                    <label>New Vehicle Monthly Fuel ($)</label>
+                    <input type="number" id="newFuel" placeholder="130">
+                </div>
+                <div class="input-field">
+                    <label>New Vehicle Monthly Maintenance ($)</label>
+                    <span class="hint">Typically lower under warranty</span>
+                    <input type="number" id="newMaintenance" placeholder="40">
+                </div>
+            </div>
+
+            <!-- BUY USED -->
+            <div class="calc-section-label teal">🚙 REPLACEMENT VEHICLE — USED</div>
+            <div class="input-group">
+                <div class="input-field">
+                    <label>Used Vehicle Purchase Price ($)</label>
+                    <span class="hint">Pre-tax asking price (dealer or private)</span>
+                    <input type="number" id="usedPrice" placeholder="21500">
+                </div>
+                <div class="input-field">
+                    <label>Down Payment — Used ($)</label>
+                    <span class="hint">Cash you plan to put down (separate from trade-in)</span>
+                    <input type="number" id="usedDownPayment" placeholder="0">
+                </div>
+                <div class="input-field">
+                    <label>Interest Rate — Used (%)</label>
+                    <span class="hint">Used vehicle rates are typically higher than new</span>
+                    <input type="number" step="0.01" id="usedInterestRate" placeholder="8.99">
+                </div>
+            </div>
+            <div class="input-group">
+                <div class="input-field">
+                    <label>Loan Term — Used (years)</label>
+                    <input type="number" id="usedLoanTerm" placeholder="5">
+                </div>
+                <div class="input-field">
+                    <label>Annual Depreciation Rate — Used (%)</label>
+                    <span class="hint">Used (3–5 yrs old): 10–15%/yr</span>
+                    <input type="number" step="0.5" id="usedDepRate" placeholder="12">
+                </div>
+            </div>
+            <div class="input-group">
+                <div class="input-field">
+                    <label>Used Vehicle Monthly Insurance ($)</label>
+                    <input type="number" id="usedInsurance" placeholder="155">
+                </div>
+                <div class="input-field">
+                    <label>Used Vehicle Monthly Fuel ($)</label>
+                    <input type="number" id="usedFuel" placeholder="135">
+                </div>
+                <div class="input-field">
+                    <label>Used Vehicle Monthly Maintenance ($)</label>
+                    <span class="hint">Higher if older or out of warranty</span>
+                    <input type="number" id="usedMaintenance" placeholder="65">
+                </div>
+            </div>
+
+            <button class="calculate-btn" onclick="calculateScenario()">Calculate My Numbers</button>
+
+            <!-- RESULTS -->
+            <div class="results" id="results">
+                <h3 style="color:#2c3e50;margin-bottom:6px;font-size:1.4em;">📊 Your Numbers</h3>
+                <p style="color:#7f8c8d;font-size:0.9em;margin-bottom:18px;">Based on the inputs you entered above — all figures are estimates.</p>
+
+                <div class="results-grid">
+
+                    <!-- REPAIR CARD -->
+                    <div class="result-card card-repair">
+                        <h4>🔧 OPTION 1: REPAIR</h4>
+                        <div class="big-number" id="repairMonthly">—</div>
+                        <div class="sub-number">average per month (all-in)</div>
+                        <div class="line"></div>
+                        <div class="detail" id="repairCashOut">—</div>
+                        <div class="detail" id="repairNetCost">—</div>
+                        <div class="detail" id="repairRatio">—</div>
+                        <div class="descriptor" id="repairDesc">—</div>
+                    </div>
+
+                    <!-- REPLACE NEW CARD -->
+                    <div class="result-card card-replace">
+                        <h4>🚗 OPTION 2: REPLACE NEW</h4>
+                        <div class="big-number" id="replaceMonthly">—</div>
+                        <div class="sub-number">average per month (all-in)</div>
+                        <div class="line"></div>
+                        <div class="detail" id="replaceLoan">—</div>
+                        <div class="detail" id="replaceCashOut">—</div>
+                        <div class="detail" id="replaceNetCost">—</div>
+                        <div class="descriptor" id="replaceDesc">—</div>
+                    </div>
+
+                    <!-- BUY USED CARD -->
+                    <div class="result-card card-used">
+                        <h4>🚙 OPTION 3: BUY USED</h4>
+                        <div class="big-number" id="usedMonthly">—</div>
+                        <div class="sub-number">average per month (all-in)</div>
+                        <div class="line"></div>
+                        <div class="detail" id="usedLoanDetail">—</div>
+                        <div class="detail" id="usedCashOut">—</div>
+                        <div class="detail" id="usedNetCost">—</div>
+                        <div class="descriptor" id="usedDesc">—</div>
+                    </div>
+
+                </div>
+
+                <!-- NEUTRAL COMPARISON NOTE -->
+                <div class="comparison-note">
+                    <span class="note-label">📋 Side-by-Side Summary</span>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th>Repair</th>
+                                <th>Replace New</th>
+                                <th>Buy Used</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Monthly cost (all-in)</td>
+                                <td id="cmpRepairMonthly">—</td>
+                                <td id="cmpReplaceMonthly">—</td>
+                                <td id="cmpUsedMonthly">—</td>
+                            </tr>
+                            <tr>
+                                <td id="cmpPeriodLabel">Total cash out (24 mo)</td>
+                                <td id="cmpRepairCash">—</td>
+                                <td id="cmpReplaceCash">—</td>
+                                <td id="cmpUsedCash">—</td>
+                            </tr>
+                            <tr>
+                                <td>True net cost (after vehicle equity)</td>
+                                <td id="cmpRepairNet">—</td>
+                                <td id="cmpReplaceNet">—</td>
+                                <td id="cmpUsedNet">—</td>
+                            </tr>
+                            <tr>
+                                <td>Repair-to-value ratio</td>
+                                <td id="cmpRatio">—</td>
+                                <td>N/A</td>
+                                <td>N/A</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p style="margin-top:12px;font-size:0.85em;color:#7f8c8d;">These figures are mathematical estimates based on the numbers you entered. They do not account for your vehicle's specific mechanical condition or local market variation. Review all three columns carefully alongside advice from a qualified mechanic before making any decision.</p>
+                </div>
+
+            </div>
+        </div>
+
+    </div><!-- /main-content -->
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <p><strong>Aaron Money Mindset</strong></p>
+        <p>Helping the Canadian Middle Class Make Smarter Financial Decisions</p>
+        <p style="margin-top:10px;font-size:0.9em;">Subscribe on YouTube for more real financial analysis</p>
+        <p id="version" style="margin-top:10px;font-size:0.9em;font-weight:600;">Free Car Calculator · Revision 7.2 · Updated December 28, 2026</p>
+    </div>
+
+    <!-- DISCLAIMER -->
+    <div class="disclaimer">
+        <strong>DISCLAIMER:</strong> This calculator is for educational and informational purposes only. Results are mathematical estimates based on the numbers you input and do not constitute financial, legal, or professional advice. This tool does not tell you what to do — it provides calculated figures so you can make your own informed decision. Aaron Money Mindset is not a licensed financial advisor or CPA. Your personal financial situation is unique — always consult a qualified mechanic and a qualified financial professional before making any major vehicle or financial decision. Results may vary based on individual circumstances and local market conditions. Depreciation estimates are generalizations; actual vehicle depreciation varies by make, model, condition, mileage, and market demand. Loan payment calculations use the standard Canadian monthly-compounding formula. Vehicle purchase prices do not include applicable taxes unless noted; always verify your total out-the-door cost with a dealer or seller. This tool does not account for your vehicle's specific mechanical condition — always have a qualified mechanic inspect your vehicle before making any repair or replacement decision. Results are estimates only and should not be the sole basis for any repair or purchase decision.
+    </div>
+
+</div><!-- /container -->
+
+<script>
+    function fmt(n) {
+        return '$' + Math.round(n).toLocaleString('en-CA');
+    }
+
+    // Reads a number. A blank box uses the fallback; a typed 0 stays 0.
+    function val(id, fallback) {
+        const v = parseFloat(document.getElementById(id).value);
+        return isNaN(v) ? fallback : Math.max(0, v);
+    }
+
+    // Payment, number of payments made and balance owed after M months
+    function loanAfter(amount, ratePct, years, M) {
+        const n = Math.round(years * 12), r = ratePct / 1200;
+        if (amount <= 0) return { payment: 0, made: 0, owed: 0 };
+        if (n <= 0) return { payment: amount, made: 1, owed: 0 };
+        const made = Math.min(M, n);
+        const payment = r > 0 ? amount * r / (1 - Math.pow(1 + r, -n)) : amount / n;
+        const owed = made >= n ? 0 : r > 0
+            ? Math.max(0, amount * Math.pow(1 + r, made) - payment * (Math.pow(1 + r, made) - 1) / r)
+            : amount - payment * made;
+        return { payment, made, owed };
+    }
+
+    function calculateScenario() {
+
+        // ── INPUTS ──
+        const analysisMonths     = Math.min(120, Math.max(1, Math.round(val('monthsUse', 24))));
+        const repairCost         = val('repairCost', 0);
+        const vehicleValue       = val('vehicleValue', 0);
+        const additionalRepairs  = val('additionalRepairs', 0);
+        const currentInsurance   = val('currentInsurance', 0);
+        const currentFuel        = val('currentFuel', 0);
+        const currentMaintenance = val('currentMaintenance', 0);
+
+        const tradeIn            = val('tradeIn', Math.max(0, vehicleValue - repairCost)); // blank = automatic
+
+        const newPrice           = val('newPrice', 0);
+        const downPayment        = val('downPayment', 0);
+        const interestRate       = val('interestRate', 6.99);
+        const loanTerm           = val('loanTerm', 7);
+        const depreciationRate   = val('depreciationRate', 15);
+        const newInsurance       = val('newInsurance', 0);
+        const newFuel            = val('newFuel', 0);
+        const newMaintenance     = val('newMaintenance', 0);
+
+        const usedPrice          = val('usedPrice', 0);
+        const usedDownPayment    = val('usedDownPayment', 0);
+        const usedInterestRate   = val('usedInterestRate', 8.99);
+        const usedLoanTerm       = val('usedLoanTerm', 5);
+        const usedDepRate        = val('usedDepRate', 12);
+        const usedInsurance      = val('usedInsurance', 0);
+        const usedFuel           = val('usedFuel', 0);
+        const usedMaintenance    = val('usedMaintenance', 0);
+
+        // ── OPTION 1: REPAIR ──
+        const repairMonthlyAllIn = (repairCost + additionalRepairs) / analysisMonths
+                                 + currentInsurance + currentFuel + currentMaintenance;
+
+        const repairTotalCashOut = repairCost + additionalRepairs
+                                 + (currentInsurance + currentFuel + currentMaintenance) * analysisMonths;
+
+        const currentCarEndValue = vehicleValue * Math.pow(1 - 0.09, analysisMonths / 12);
+        const repairNetCostVal   = repairTotalCashOut - currentCarEndValue;
+        const repairRatioPct     = vehicleValue > 0 ? (repairCost / vehicleValue) * 100 : 0;
+
+        // ── OPTION 2: REPLACE NEW ──
+        const gstNew        = Math.max(0, newPrice - tradeIn) * 0.05;   // GST on price minus trade-in
+        const dueNew        = newPrice + gstNew - tradeIn - downPayment;
+        const loanAmountNew = Math.max(0, dueNew);
+        const loanNew       = loanAfter(loanAmountNew, interestRate, loanTerm, analysisMonths);
+        const monthlyPaymentNew = loanNew.payment;
+        const replaceTotalCashOut = loanNew.payment * loanNew.made + downPayment - Math.max(0, -dueNew)
+                                  + (newInsurance + newFuel + newMaintenance) * analysisMonths;
+        const replaceMonthlyAllIn = replaceTotalCashOut / analysisMonths;
+        const newCarEndValue = newPrice * Math.pow(1 - depreciationRate / 100, analysisMonths / 12);   // tax is not resale value
+        const replaceNetCostVal = replaceTotalCashOut + loanNew.owed - newCarEndValue;
+
+        // ── OPTION 3: BUY USED ──
+        const gstUsed        = Math.max(0, usedPrice - tradeIn) * 0.05;   // GST on price minus trade-in
+        const dueUsed        = usedPrice + gstUsed - tradeIn - usedDownPayment;
+        const loanAmountUsed = Math.max(0, dueUsed);
+        const loanUsed       = loanAfter(loanAmountUsed, usedInterestRate, usedLoanTerm, analysisMonths);
+        const monthlyPaymentUsed = loanUsed.payment;
+        const usedTotalCashOut = loanUsed.payment * loanUsed.made + usedDownPayment - Math.max(0, -dueUsed)
+                                  + (usedInsurance + usedFuel + usedMaintenance) * analysisMonths;
+        const usedMonthlyAllIn = usedTotalCashOut / analysisMonths;
+        const usedCarEndValue = usedPrice * Math.pow(1 - usedDepRate / 100, analysisMonths / 12);   // tax is not resale value
+        const usedNetCostVal = usedTotalCashOut + loanUsed.owed - usedCarEndValue;
+
+        // ── DISPLAY: REPAIR CARD ──
+        document.getElementById('repairMonthly').textContent = fmt(repairMonthlyAllIn) + '/mo';
+        document.getElementById('repairCashOut').textContent = 'Total cash out (' + analysisMonths + ' mo): ' + fmt(repairTotalCashOut);
+        document.getElementById('repairNetCost').textContent = 'True net cost (after car equity): ' + fmt(repairNetCostVal);
+        document.getElementById('repairRatio').textContent   = 'Repair-to-value ratio: ' + repairRatioPct.toFixed(1) + '%';
+        document.getElementById('repairDesc').textContent    = 'Includes your repair quote and estimated additional repairs spread over ' + analysisMonths + ' months, plus your current ongoing insurance, fuel, and maintenance costs.';
+
+        // ── DISPLAY: REPLACE NEW CARD ──
+        document.getElementById('replaceMonthly').textContent = fmt(replaceMonthlyAllIn) + '/mo';
+        document.getElementById('replaceLoan').textContent    = 'Loan (incl. est. GST): ' + fmt(loanAmountNew) + ' → ' + fmt(monthlyPaymentNew) + '/mo';
+        document.getElementById('replaceCashOut').textContent = 'Total cash out (' + analysisMonths + ' mo): ' + fmt(replaceTotalCashOut);
+        document.getElementById('replaceNetCost').textContent = 'True net cost (cash + remaining debt − car value): ' + fmt(replaceNetCostVal);
+        document.getElementById('replaceDesc').textContent    = 'Includes your new vehicle loan payment (with estimated 5% GST), insurance, fuel, and maintenance. True net cost accounts for remaining loan balance minus vehicle equity at end of period.';
+
+        // ── DISPLAY: BUY USED CARD ──
+        document.getElementById('usedMonthly').textContent   = fmt(usedMonthlyAllIn) + '/mo';
+        document.getElementById('usedLoanDetail').textContent = 'Loan (incl. est. GST): ' + fmt(loanAmountUsed) + ' → ' + fmt(monthlyPaymentUsed) + '/mo';
+        document.getElementById('usedCashOut').textContent   = 'Total cash out (' + analysisMonths + ' mo): ' + fmt(usedTotalCashOut);
+        document.getElementById('usedNetCost').textContent   = 'True net cost (cash + remaining debt − car value): ' + fmt(usedNetCostVal);
+        document.getElementById('usedDesc').textContent      = 'Includes your used vehicle loan payment (with estimated 5% GST), insurance, fuel, and maintenance. True net cost accounts for remaining loan balance minus vehicle equity at end of period.';
+
+        // ── DISPLAY: COMPARISON TABLE ──
+        document.getElementById('cmpRepairMonthly').textContent  = fmt(repairMonthlyAllIn) + '/mo';
+        document.getElementById('cmpReplaceMonthly').textContent = fmt(replaceMonthlyAllIn) + '/mo';
+        document.getElementById('cmpUsedMonthly').textContent    = fmt(usedMonthlyAllIn) + '/mo';
+
+        document.getElementById('cmpPeriodLabel').textContent    = 'Total cash out (' + analysisMonths + ' mo)';
+        document.getElementById('cmpRepairCash').textContent     = fmt(repairTotalCashOut);
+        document.getElementById('cmpReplaceCash').textContent    = fmt(replaceTotalCashOut);
+        document.getElementById('cmpUsedCash').textContent       = fmt(usedTotalCashOut);
+
+        document.getElementById('cmpRepairNet').textContent      = fmt(repairNetCostVal);
+        document.getElementById('cmpReplaceNet').textContent     = fmt(replaceNetCostVal);
+        document.getElementById('cmpUsedNet').textContent        = fmt(usedNetCostVal);
+
+        document.getElementById('cmpRatio').textContent          = repairRatioPct.toFixed(1) + '%';
+
+        // A replacement with no price entered shows dashes, not misleading zeros
+        const dash = (on, ids) => { if (!on) ids.forEach(i => document.getElementById(i).textContent = '—'); };
+        dash(newPrice > 0,  ['replaceMonthly','replaceLoan','replaceCashOut','replaceNetCost','cmpReplaceMonthly','cmpReplaceCash','cmpReplaceNet']);
+        dash(usedPrice > 0, ['usedMonthly','usedLoanDetail','usedCashOut','usedNetCost','cmpUsedMonthly','cmpUsedCash','cmpUsedNet']);
+
+        document.getElementById('results').classList.add('show');
+        document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+</script>
+
+</body>
+</html>
